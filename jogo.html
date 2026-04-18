@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Jogo de Corrida</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #111;
+    color: white;
+    text-align: center;
+}
+
+/* Tela inicial */
+#menu {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* Jogo */
+#game {
+    width: 300px;
+    height: 500px;
+    background: #333;
+    margin: auto;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid white;
+    display: none;
+}
+
+/* Pista */
+.line {
+    width: 10px;
+    height: 50px;
+    background: white;
+    position: absolute;
+    left: 145px;
+}
+
+/* Carro */
+#player {
+    width: 50px;
+    height: 80px;
+    position: absolute;
+    bottom: 10px;
+    left: 125px;
+    background: url('https://e7.pngegg.com/pngimages/682/303/png-clipart-sports-car-racing-performance-car-supercar-car-racing-car.png') no-repeat center/cover;
+}
+
+/* Obstáculo */
+.obstacle {
+    width: 50px;
+    height: 80px;
+    background: url('https://png.pngtree.com/png-clipart/20240506/ourlarge/pngtree-obstacle-spike-png-image_12351256.png') no-repeat center/cover;
+    position: absolute;
+    top: -100px;
+}
+
+#hud {
+    margin: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MENU -->
+<div id="menu">
+    <h1>🚗 Jogo de Corrida</h1>
+    <button onclick="startGame()">Jogar</button>
+    <h3>🏆 Ranking</h3>
+    <ul id="ranking"></ul>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+    <span id="score">Pontos: 0</span> |
+    <span id="lives">Vidas: 3</span>
+</div>
+
+<!-- GAME -->
+<div id="game">
+    <div id="player"></div>
+</div>
+
+<script>
+let game = document.getElementById("game");
+let player = document.getElementById("player");
+let scoreDisplay = document.getElementById("score");
+let livesDisplay = document.getElementById("lives");
+let rankingList = document.getElementById("ranking");
+
+let playerX = 125;
+let speed = 3;
+let score = 0;
+let lives = 3;
+let gameOver = false;
+
+/* Ranking */
+function loadRanking() {
+    rankingList.innerHTML = "";
+    let ranking = JSON.parse(localStorage.getItem("ranking")) || [];
+    ranking.slice(0,5).forEach(p => {
+        let li = document.createElement("li");
+        li.innerText = p;
+        rankingList.appendChild(li);
+    });
+}
+loadRanking();
+
+function saveScore() {
+    let ranking = JSON.parse(localStorage.getItem("ranking")) || [];
+    ranking.push(score);
+    ranking.sort((a,b)=>b-a);
+    localStorage.setItem("ranking", JSON.stringify(ranking));
+}
+
+/* Iniciar jogo */
+function startGame() {
+    document.getElementById("menu").style.display = "none";
+    game.style.display = "block";
+
+    createLines();
+    gameLoop();
+    setInterval(createObstacle, 1500);
+}
+
+/* Movimento */
+document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" && playerX > 0) playerX -= 25;
+    if (e.key === "ArrowRight" && playerX < 250) playerX += 25;
+    player.style.left = playerX + "px";
+});
+
+/* Linhas da pista */
+function createLines() {
+    for (let i = 0; i < 5; i++) {
+        let line = document.createElement("div");
+        line.classList.add("line");
+        line.style.top = (i * 100) + "px";
+        game.appendChild(line);
+
+        moveLine(line);
+    }
+}
+
+function moveLine(line) {
+    let top = parseInt(line.style.top);
+
+    function animate() {
+        if (gameOver) return;
+        top += speed;
+        if (top > 500) top = -50;
+        line.style.top = top + "px";
+        requestAnimationFrame(animate);
+    }
+    animate();
+}
+
+/* Obstáculos */
+function createObstacle() {
+    if (gameOver) return;
+
+    let obs = document.createElement("div");
+    obs.classList.add("obstacle");
+
+    let x = Math.floor(Math.random() * 6) * 50;
+    obs.style.left = x + "px";
+
+    game.appendChild(obs);
+
+    let y = -100;
+
+    function move() {
+        if (gameOver) return;
+
+        y += speed;
+        obs.style.top = y + "px";
+
+        // colisão
+        if (y > 400 && x === playerX) {
+            obs.remove();
+            lives--;
+            livesDisplay.innerText = "Vidas: " + lives;
+
+            if (lives <= 0) {
+                endGame();
+                return;
+            }
+        }
+
+        if (y < 500) {
+            requestAnimationFrame(move);
+        } else {
+            obs.remove();
+        }
+    }
+
+    move();
+}
+
+/* Loop */
+function gameLoop() {
+    if (gameOver) return;
+
+    score++;
+    scoreDisplay.innerText = "Pontos: " + score;
+
+    if (score % 50 === 0) speed += 0.5;
+
+    setTimeout(gameLoop, 100);
+}
+
+/* Fim de jogo */
+function endGame() {
+    gameOver = true;
+    saveScore();
+    alert("Game Over! Pontos: " + score);
+    location.reload();
+}
+
+/* RESPONSIVO */
+@media (max-width: 600 px) {
+
+    nav {
+        display: flex;
+        flex-direction: column;
+    }
+
+    nav a {
+        margin: 10 px 0;
+        font-size: 18 px;
+    }
+
+    .logo {
+        width: 60 px;
+        margin-bottom: 10 px;
+    }
+
+    .logo-home {
+        width: 120 px;
+    }
+
+    .section {
+        padding: 15 px;
+    }
+
+    h1 {
+        font-size: 22 px;
+    }
+
+    p {
+        font-size: 16 px;
+    }
+
+    button {
+        width: 100%;
+        font-size: 18 px;
+        padding: 15 px;
+    }
+}
+
+</script>
+
+</body>
+</html>

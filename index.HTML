@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Meu Projeto - Jogo de Corrida</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+/* MENU */
+nav {
+    background: #222;
+    padding: 10px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    margin: 0 15px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #4CAF50;
+}
+
+.logo {
+    width: 40px;
+    vertical-align: middle;
+    margin-right: 15px;
+}
+
+/* SEÇÕES */
+.section {
+    display: none;
+    padding: 30px;
+}
+
+.active {
+    display: block;
+}
+
+/* HOME */
+#home {
+    background: #f4f4f4;
+    text-align: center;
+}
+
+/* JOGO */
+#jogo {
+    text-align: center;
+}
+
+/* CONTATO */
+#contato {
+    text-align: center;
+}
+
+button {
+    padding: 12px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background: #4CAF50;
+    border: none;
+    color: white;
+    border-radius: 5px;
+}
+
+button:hover {
+    background: #45a049;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MENU -->
+<nav>
+    <img src="logo.png" class="logo" alt="Logo">
+
+    <a href="#" onclick="showSection('home')">Home</a>
+    <a href="#" onclick="showSection('jogo')">Jogo</a>
+    <a href="#" onclick="showSection('contato')">Contato</a>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="section active">
+    
+    <h1>Bem-vindo ao meu projeto 🎮</h1>
+    <h2>Me chamo Paola Oliveira, sou estudante e iniciante na área de sistemas. Esse site foi criado como parte de um trabalho para faculdade</h2>
+
+    <!-- LOGO DO JOGO -->
+    <img src="logo-jogo.png" alt="Logo do Jogo" class="logo-home">
+
+    <!-- TEXTO -->
+    <h2>Sobre o jogo</h2>
+    <p>
+        Este é um jogo de corrida onde o objetivo é desviar dos obstáculos
+        e sobreviver o maior tempo possível.
+    </p>
+
+    <p>
+        Conforme a pontuação aumenta, a velocidade do jogo também aumenta,
+        tornando o desafio cada vez mais difícil.
+    </p>
+
+</div>
+
+<!-- JOGO -->
+<div id="jogo" class="section">
+    <h1>Meu Jogo de Corrida 🚗</h1>
+
+    <p>
+        Desvie dos obstáculos e sobreviva o máximo possível!
+        A dificuldade aumenta conforme sua pontuação.
+    </p>
+<a href="jogo.html">
+    <button>🎮 Jogar Agora</button>
+</a>
+
+    <button onclick="moveLeft()">⬅️</button>
+    <button onclick="moveRight()">➡️</button>
+</div>
+
+
+<!-- CONTATO -->
+<div id="contato" class="section">
+    <h1>Contato</h1>
+
+    <p>Fale comigo:</p>
+
+    <a href="oliveirapaola0110@outlook.com">
+        <button>📧 Enviar Email</button>
+    </a>
+
+    <br><br>
+</div>
+
+<script>
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(sec => {
+        sec.classList.remove('active');
+    });
+    document.getElementById(id).classList.add('active');
+}
+</script>
+
+</body>
+</html>
